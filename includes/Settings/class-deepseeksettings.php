@@ -28,18 +28,19 @@ use WordPress\AiClient\Providers\Http\DTO\ApiKeyRequestAuthentication;
  */
 class DeepSeekSettings {
 
-	private const OPTION_GROUP     = 'zctz_deepseek_settings';
-	private const OPTION_NAME      = 'zctz_deepseek_settings';
-	private const SECRET_PREFIX    = 'zctz_deepseek_secret_';
-	private const PAGE_SLUG        = 'zactonz-ai-connector-for-deepseek';
-	private const SECTION_MAIN     = 'zctz_deepseek_main';
-	private const SECTION_MODELS   = 'zctz_deepseek_models';
-	private const SECTION_ADVANCED = 'zctz_deepseek_advanced';
-	private const AJAX_MODELS      = 'zctz_deepseek_list_models';
-	private const AJAX_DIAGNOSTICS = 'zctz_deepseek_diagnostics';
-	private const AJAX_CONNECTION  = 'zctz_deepseek_save_connection';
-	private const NONCE_ACTION     = 'zctz_deepseek_nonce';
-	private const REASONING_MODES  = array( 'default', 'none', 'minimal', 'low', 'medium', 'high' );
+	private const OPTION_GROUP      = 'zctz_deepseek_settings';
+	private const OPTION_NAME       = 'zctz_deepseek_settings';
+	private const SECRET_PREFIX     = 'zctz_deepseek_secret_';
+	private const PAGE_SLUG         = 'zactonz-ai-connector-for-deepseek';
+	private const SECTION_MAIN      = 'zctz_deepseek_main';
+	private const SECTION_MODELS    = 'zctz_deepseek_models';
+	private const SECTION_ADVANCED  = 'zctz_deepseek_advanced';
+	private const AJAX_MODELS       = 'zctz_deepseek_list_models';
+	private const AJAX_DIAGNOSTICS  = 'zctz_deepseek_diagnostics';
+	private const AJAX_CONNECTION   = 'zctz_deepseek_save_connection';
+	private const NONCE_ACTION      = 'zctz_deepseek_nonce';
+	private const REASONING_EFFORTS = array( 'none', 'minimal', 'low', 'medium', 'high' );
+	private const REASONING_MODES   = array( 'default', 'none', 'minimal', 'low', 'medium', 'high' );
 
 	/**
 	 * Returns the capability keys that get a default-model selector.
@@ -605,14 +606,21 @@ class DeepSeekSettings {
 	 */
 	public function render_reasoning_field(): void {
 		$value  = self::get_reasoning_effort();
-		$labels = array(
-			'default' => __( 'Model default', 'zactonz-ai-connector-for-deepseek' ),
+		$names  = array(
 			'none'    => __( 'No reasoning', 'zactonz-ai-connector-for-deepseek' ),
 			'minimal' => __( 'Minimal', 'zactonz-ai-connector-for-deepseek' ),
 			'low'     => __( 'Low', 'zactonz-ai-connector-for-deepseek' ),
 			'medium'  => __( 'Medium', 'zactonz-ai-connector-for-deepseek' ),
 			'high'    => __( 'High', 'zactonz-ai-connector-for-deepseek' ),
+			'xhigh'   => __( 'Extra high', 'zactonz-ai-connector-for-deepseek' ),
 		);
+		$labels = array( 'default' => __( 'Model default', 'zactonz-ai-connector-for-deepseek' ) );
+
+		foreach ( self::REASONING_EFFORTS as $effort ) {
+			if ( isset( $names[ $effort ] ) ) {
+				$labels[ $effort ] = $names[ $effort ];
+			}
+		}
 		?>
 
 		<select
@@ -624,7 +632,7 @@ class DeepSeekSettings {
 			<?php endforeach; ?>
 		</select>
 		<p class="description">
-			<?php echo esc_html__( 'Applied to the default text model when it reports reasoning support. Models that always reason ignore this.', 'zactonz-ai-connector-for-deepseek' ); ?>
+			<?php echo esc_html__( 'Sent with requests to the default text model, and left off every other request. Which levels a model accepts is up to the provider, so a model that does not reason, or that does not accept the level chosen here, may ignore or refuse it.', 'zactonz-ai-connector-for-deepseek' ); ?>
 		</p>
 		<p class="description" id="<?php echo esc_attr( self::OPTION_NAME . '-reasoning-support' ); ?>"></p>
 
@@ -1219,7 +1227,7 @@ class DeepSeekSettings {
 	 * the question the settings screen actually asks, without reading the
 	 * credential out of the option.
 	 *
-	 * @since 1.0.1
+	 * @since 1.0.2
 	 *
 	 * @return bool True when a key is stored.
 	 */
